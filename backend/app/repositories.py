@@ -1,6 +1,8 @@
+from sqlalchemy import update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from .models import Event, Ticket, User, WeatherCache
+from .models import Event, Ticket, TicketCategory, User, WeatherCache
 
 
 class SoldOutError(Exception):
@@ -28,7 +30,33 @@ def get_event(db: Session, event_id: int) -> Event | None:
 
 
 def book_ticket(db: Session, user_id: int, category_id: int) -> Ticket:
-    raise NotImplementedError
+    # 1. Prendre une place, seulement s'il en reste
+    query = (
+        update(TicketCategory)
+        .where(
+            TicketCategory.id == category_id,
+            TicketCategory.sold < TicketCategory.quota,
+        )
+        .values(sold=TicketCategory.sold + 1)
+        .returning(TicketCategory.event_id)
+    )
+    event_id = db.execute(query).scalar_one_or_none()
+    if event_id is None:
+        db.rollback()
+        raise SoldOutError
+
+    # 2. Créer le billet
+    ticket = Ticket(user_id=user_id, event_id=event_id, category_id=category_id)
+    db.add(ticket)
+    try:
+        db.commit()  # valide la place ET le billet ensemble
+    except IntegrityError as error:
+        db.rollback()  # annule aussi le sold + 1
+        if "uq_ticket_user_event" in str(error.orig):
+            raise AlreadyBookedError from error
+        raise
+    db.refresh(ticket)
+    return ticket
 
 
 def list_user_tickets(db: Session, user_id: int) -> list[Ticket]:
