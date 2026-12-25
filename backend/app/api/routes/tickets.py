@@ -13,6 +13,7 @@ from app.schemas.ticket import (
 )
 from app.services import scans as scans_service
 from app.services import tickets as tickets_service
+from app.services import weather as weather_service
 
 router = APIRouter(tags=["tickets"])
 participant_only = require_role("PARTICIPANT")
@@ -58,5 +59,9 @@ def scan(
 
 
 @router.get("/events/{event_id}/weather", response_model=WeatherOut)
-def weather(event_id: int):
-    return WeatherOut(available=True, temperature=14.5, condition="Ensoleillé")
+def weather(
+    event_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    return weather_service.get_weather(db, event_id)
