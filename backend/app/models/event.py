@@ -1,12 +1,10 @@
 from datetime import datetime
-
-from sqlalchemy import DateTime, ForeignKey, String, Text
-from sqlalchemy.orm import Mapped, mapped_column
-
-from .base import Base
 from typing import TYPE_CHECKING
 
-from sqlalchemy.orm import relationship
+from sqlalchemy import DateTime, ForeignKey, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from .base import Base
 
 if TYPE_CHECKING:
     from .ticket_category import TicketCategory

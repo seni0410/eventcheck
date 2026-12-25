@@ -8,7 +8,6 @@ from .base import Base
 
 class Ticket(Base):
     __tablename__ = "tickets"
-    #cette ligne desoous garantit une personne peut avoirs des billets pour plusieurs events , mais un seul billets par even 
     __table_args__ = (
         UniqueConstraint("user_id", "event_id", name="uq_ticket_user_event"),
     )
@@ -22,6 +21,7 @@ class Ticket(Base):
     status: Mapped[str] = mapped_column(String(10), default="VALID")
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(
-        #la base met elle-même la date de création
-        DateTime(timezone=True), server_default=func.now()
+        # la base met elle-même la date de création
+        DateTime(timezone=True),
+        server_default=func.now(),
     )
