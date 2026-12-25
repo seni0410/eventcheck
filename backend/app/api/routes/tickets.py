@@ -1,5 +1,3 @@
-from datetime import datetime, timezone
-
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
@@ -13,10 +11,12 @@ from app.schemas.ticket import (
     TicketOut,
     WeatherOut,
 )
+from app.services import scans as scans_service
 from app.services import tickets as tickets_service
 
 router = APIRouter(tags=["tickets"])
 participant_only = require_role("PARTICIPANT")
+organizer_only = require_role("ORGANIZER")
 
 
 @router.post(
@@ -49,8 +49,12 @@ def ticket_qr(
 
 
 @router.post("/scan", response_model=ScanOut)
-def scan(payload: ScanIn):
-    return ScanOut(result="VALID", ticket_id=1, scanned_at=datetime.now(timezone.utc))
+def scan(
+    payload: ScanIn,
+    db: Session = Depends(get_db),
+    user: User = Depends(organizer_only),
+):
+    return scans_service.scan(db, user, payload.event_id, payload.token)
 
 
 @router.get("/events/{event_id}/weather", response_model=WeatherOut)

@@ -26,7 +26,7 @@ class ScanIn(BaseModel):
 
 class ScanOut(BaseModel):
     result: str
-    ticket_id: int
+    ticket_id: int | None = None
     scanned_at: datetime
 
 
