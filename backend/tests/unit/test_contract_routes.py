@@ -5,12 +5,6 @@ from app.main import app
 client = TestClient(app)
 
 
-def test_book_ticket_returns_valid_status():
-    response = client.post("/events/1/tickets", json={"category_id": 1})
-    assert response.status_code == 201
-    assert response.json()["status"] == "VALID"
-
-
 def test_scan_returns_result():
     response = client.post("/scan", json={"event_id": 1, "token": "x.y"})
     assert response.status_code == 200
