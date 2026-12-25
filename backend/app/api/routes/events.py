@@ -1,7 +1,8 @@
-from datetime import datetime, timezone
+from fastapi import APIRouter, Depends, Response, status
+from sqlalchemy.orm import Session
 
-from fastapi import APIRouter, Response, status
-
+from app.api.deps import get_current_user, get_db, require_role
+from app.models import User
 from app.schemas.event import (
     CategoryIn,
     CategoryOut,
@@ -9,43 +10,52 @@ from app.schemas.event import (
     EventOut,
     EventPatch,
 )
+from app.services import events as events_service
 
 router = APIRouter(prefix="/events", tags=["events"])
-
-SAMPLE = EventOut(
-    id=1,
-    organizer_id=1,
-    title="Hackathon ESTIN",
-    description="24h de code",
-    location="ESTIN",
-    starts_at=datetime(2027, 1, 15, 9, 0, tzinfo=timezone.utc),
-    is_outdoor=False,
-    categories=[CategoryOut(id=1, name="Standard", quota=100, sold=12)],
-)
+organizer_only = require_role("ORGANIZER")
 
 
 @router.get("", response_model=list[EventOut])
-def list_events():
-    return [SAMPLE]
+def list_events(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    return events_service.list_events(db)
 
 
 @router.get("/{event_id}", response_model=EventOut)
-def get_event(event_id: int):
-    return SAMPLE
+def get_event(
+    event_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    return events_service.get_event(db, event_id)
 
 
 @router.post("", response_model=EventOut, status_code=status.HTTP_201_CREATED)
-def create_event(payload: EventIn):
-    return SAMPLE.model_copy(update=payload.model_dump())
+def create_event(
+    payload: EventIn,
+    db: Session = Depends(get_db),
+    user: User = Depends(organizer_only),
+):
+    return events_service.create_event(db, user, payload)
 
 
 @router.patch("/{event_id}", response_model=EventOut)
-def update_event(event_id: int, payload: EventPatch):
-    return SAMPLE.model_copy(update=payload.model_dump(exclude_unset=True))
+def update_event(
+    event_id: int,
+    payload: EventPatch,
+    db: Session = Depends(get_db),
+    user: User = Depends(organizer_only),
+):
+    return events_service.update_event(db, user, event_id, payload)
 
 
 @router.delete("/{event_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_event(event_id: int):
+def delete_event(
+    event_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(organizer_only),
+):
+    events_service.delete_event(db, user, event_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
@@ -54,5 +64,10 @@ def delete_event(event_id: int):
     response_model=CategoryOut,
     status_code=status.HTTP_201_CREATED,
 )
-def create_category(event_id: int, payload: CategoryIn):
-    return CategoryOut(id=2, name=payload.name, quota=payload.quota, sold=0)
+def create_category(
+    event_id: int,
+    payload: CategoryIn,
+    db: Session = Depends(get_db),
+    user: User = Depends(organizer_only),
+):
+    return events_service.create_category(db, user, event_id, payload)
