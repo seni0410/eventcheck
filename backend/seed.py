@@ -26,7 +26,9 @@ def seed(db: Session) -> None:
 
     password_hash = hash_password(PASSWORD)
     organizer = create_user(db, "organisateur@example.com", password_hash, "ORGANIZER")
-    participant = create_user(db, "participant@example.com", password_hash, "PARTICIPANT")
+    participant = create_user(
+        db, "participant@example.com", password_hash, "PARTICIPANT"
+    )
 
     now = datetime.now(timezone.utc)
     hackathon = Event(

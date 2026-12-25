@@ -6,9 +6,7 @@ from ..models import Event
 
 def list_events(db: Session) -> list[Event]:
     query = (
-        select(Event)
-        .options(selectinload(Event.categories))
-        .order_by(Event.starts_at)
+        select(Event).options(selectinload(Event.categories)).order_by(Event.starts_at)
     )
     return list(db.scalars(query))
 
