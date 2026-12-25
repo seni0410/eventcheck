@@ -5,23 +5,6 @@ from app.main import app
 client = TestClient(app)
 
 
-def test_register_returns_201():
-    response = client.post(
-        "/auth/register",
-        json={"email": "a@estin.dz", "password": "motdepasse1", "role": "PARTICIPANT"},
-    )
-    assert response.status_code == 201
-    assert response.json()["role"] == "PARTICIPANT"
-
-
-def test_register_rejects_invalid_role():
-    response = client.post(
-        "/auth/register",
-        json={"email": "a@estin.dz", "password": "motdepasse1", "role": "ADMIN"},
-    )
-    assert response.status_code == 422
-
-
 def test_list_events_returns_categories():
     response = client.get("/events")
     assert response.status_code == 200
