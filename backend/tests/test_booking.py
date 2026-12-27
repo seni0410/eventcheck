@@ -9,6 +9,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
 from app.models import Base, Event, TicketCategory, User
+from app.repositories.scans import count_presence, list_scans, log_scan, use_ticket
 from app.repositories.tickets import AlreadyBookedError, SoldOutError, book_ticket
 
 load_dotenv(Path(__file__).resolve().parents[2] / ".env")
@@ -88,3 +89,21 @@ def test_un_seul_billet_par_evenement(engine):
             book_ticket(db, user_ids[0], category_id)  # 2 eme reserv
 
         assert db.get(TicketCategory, category_id).sold == 1
+
+
+def test_compteur_et_journal(engine):
+    user_ids, category_id = prepare(engine, quota=5, nb_users=2)
+    with Session(engine) as db:
+        first = book_ticket(db, user_ids[0], category_id)
+        book_ticket(db, user_ids[1], category_id)
+        event_id = first.event_id
+        assert count_presence(db, event_id) == (0, 2)
+
+        assert use_ticket(db, first.id)
+        log_scan(db, first.id, event_id, user_ids[0], "VALID")
+        assert not use_ticket(db, first.id)  # 2e scan refusé
+        log_scan(db, first.id, event_id, user_ids[0], "ALREADY_USED")
+
+        assert count_presence(db, event_id) == (1, 2)
+        results = [scan.result for scan in list_scans(db, event_id)]
+        assert results == ["ALREADY_USED", "VALID"]
