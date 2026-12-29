@@ -20,10 +20,18 @@ function BookingPanel({ event, ticket }) {
 
   if (ticket) {
     return (
-      <p role="status" className="font-bold">
-        {state?.booked ? 'Place réservée ! ' : ''}Vous avez un billet pour cet
-        événement.
-      </p>
+      <>
+        <p role="status" className="font-bold">
+          {state?.booked ? 'Place réservée ! ' : ''}Vous avez un billet pour cet
+          événement.
+        </p>
+        <Link
+          to={`/mes-billets/${ticket.id}`}
+          className="text-primary inline-block py-3 font-bold"
+        >
+          Voir mon billet
+        </Link>
+      </>
     )
   }
   if (full) return <p className="font-bold">Complet</p>

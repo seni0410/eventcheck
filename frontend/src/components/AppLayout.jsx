@@ -1,9 +1,17 @@
-import { Link } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import { useAuthStore } from '../store/authStore'
 import Icon from './Icon'
 
+function tabClass({ isActive }) {
+  const color = isActive
+    ? 'border-primary text-primary'
+    : 'border-transparent text-slate'
+  return `flex min-h-12 items-center border-b-2 px-3 font-bold ${color}`
+}
+
 function AppLayout({ children }) {
   const logout = useAuthStore((state) => state.logout)
+  const role = useAuthStore((state) => state.user?.role)
 
   return (
     <div className="min-h-dvh">
@@ -31,6 +39,21 @@ function AppLayout({ children }) {
           </button>
         </div>
       </header>
+      {role === 'PARTICIPANT' && (
+        <nav
+          aria-label="Navigation principale"
+          className="border-line bg-surface border-b"
+        >
+          <div className="mx-auto flex max-w-[1264px] gap-2 px-4 sm:px-8">
+            <NavLink to="/evenements" className={tabClass}>
+              Événements
+            </NavLink>
+            <NavLink to="/mes-billets" className={tabClass}>
+              Mes billets
+            </NavLink>
+          </div>
+        </nav>
+      )}
       <main className="mx-auto max-w-[1264px] px-4 py-6 sm:px-8">
         {children}
       </main>
