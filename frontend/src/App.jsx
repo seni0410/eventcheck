@@ -8,6 +8,7 @@ import OrganizerEventsPage from './pages/OrganizerEventsPage'
 import MyTicketsPage from './pages/MyTicketsPage'
 import RegisterPage from './pages/RegisterPage'
 import ReservationPage from './pages/ReservationPage'
+import ScannerPage from './pages/ScannerPage'
 import TicketPage from './pages/TicketPage'
 
 function App() {
@@ -30,6 +31,10 @@ function App() {
           />
         </Route>
         <Route element={<ProtectedRoute role="ORGANIZER" />}>
+          <Route
+            path="/organisateur/evenements/:id/scanner"
+            element={<ScannerPage />}
+          />
           <Route
             path="/organisateur/evenements"
             element={<OrganizerEventsPage />}

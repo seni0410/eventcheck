@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router-dom'
-import { useAuthStore } from '../store/authStore'
+import { homeFor, useAuthStore } from '../store/authStore'
 import Icon from './Icon'
 
 function tabClass({ isActive }) {
@@ -12,13 +12,14 @@ function tabClass({ isActive }) {
 function AppLayout({ children }) {
   const logout = useAuthStore((state) => state.logout)
   const role = useAuthStore((state) => state.user?.role)
+  const home = useAuthStore((state) => homeFor(state.user))
 
   return (
     <div className="min-h-dvh">
       <header className="border-line bg-surface border-b">
         <div className="mx-auto flex min-h-16 max-w-[1264px] items-center justify-between px-4 sm:px-8">
           <Link
-            to="/"
+            to={home}
             className="font-display inline-flex min-h-12 items-center gap-2 text-2xl font-bold"
           >
             <span className="bg-primary text-surface grid size-8 place-items-center rounded-lg">
