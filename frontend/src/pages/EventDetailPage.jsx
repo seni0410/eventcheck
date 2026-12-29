@@ -6,6 +6,7 @@ import AppLayout from '../components/AppLayout'
 import ErrorBanner from '../components/ErrorBanner'
 import Icon from '../components/Icon'
 import Loading from '../components/Loading'
+import WeatherBlock from '../components/WeatherBlock'
 import { useFetch } from '../hooks/useFetch'
 import { useAuthStore } from '../store/authStore'
 
@@ -83,6 +84,7 @@ function EventDetail({ id }) {
             <Icon name="pin" /> {event.location}
           </p>
         </header>
+        <WeatherBlock event={event} />
         {event.description && (
           <section>
             <h2 className="mb-2">Description</h2>
