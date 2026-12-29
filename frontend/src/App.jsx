@@ -1,11 +1,12 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import ProtectedRoute from './components/ProtectedRoute'
 import EventDetailPage from './pages/EventDetailPage'
 import EventsPage from './pages/EventsPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
-import RegisterPage from './pages/RegisterPage'
-import ProtectedRoute from './components/ProtectedRoute'
 import OrganizerEventsPage from './pages/OrganizerEventsPage'
+import RegisterPage from './pages/RegisterPage'
+import ReservationPage from './pages/ReservationPage'
 
 function App() {
   return (
@@ -17,6 +18,12 @@ function App() {
         <Route element={<ProtectedRoute />}>
           <Route path="/evenements" element={<EventsPage />} />
           <Route path="/evenements/:id" element={<EventDetailPage />} />
+        </Route>
+        <Route element={<ProtectedRoute role="PARTICIPANT" />}>
+          <Route
+            path="/evenements/:id/reserver"
+            element={<ReservationPage />}
+          />
         </Route>
         <Route element={<ProtectedRoute role="ORGANIZER" />}>
           <Route

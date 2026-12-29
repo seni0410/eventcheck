@@ -1,6 +1,7 @@
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { getErrorMessage } from '../api/errors'
 import { getEvent } from '../api/events'
+import { getMyTickets } from '../api/tickets'
 import AppLayout from '../components/AppLayout'
 import ErrorBanner from '../components/ErrorBanner'
 import Icon from '../components/Icon'
@@ -8,8 +9,42 @@ import Loading from '../components/Loading'
 import { useFetch } from '../hooks/useFetch'
 import { useAuthStore } from '../store/authStore'
 
+async function getEventAndTicket(id) {
+  const [event, tickets] = await Promise.all([getEvent(id), getMyTickets()])
+  return { event, ticket: tickets.find((t) => t.event_id === event.id) }
+}
+
+function BookingPanel({ event, ticket }) {
+  const { state } = useLocation()
+  const full = event.categories.every((c) => c.sold >= c.quota)
+
+  if (ticket) {
+    return (
+      <p role="status" className="font-bold">
+        {state?.booked ? 'Place réservée ! ' : ''}Vous avez un billet pour cet
+        événement.
+      </p>
+    )
+  }
+  if (full) return <p className="font-bold">Complet</p>
+
+  return (
+    <>
+      <p className="text-slate mb-4">
+        Un seul billet par personne et par événement.
+      </p>
+      <Link
+        to={`/evenements/${event.id}/reserver`}
+        className="bg-primary text-surface hover:bg-primary-hover flex min-h-12 items-center justify-center rounded-lg font-bold"
+      >
+        Réserver ma place
+      </Link>
+    </>
+  )
+}
+
 function EventDetail({ id }) {
-  const { status, data: event, error } = useFetch(getEvent, id)
+  const { status, data, error } = useFetch(getEventAndTicket, id)
   const role = useAuthStore((state) => state.user?.role)
 
   if (status === 'loading') return <Loading />
@@ -22,6 +57,7 @@ function EventDetail({ id }) {
     )
   }
 
+  const { event, ticket } = data
   const date = new Date(event.starts_at).toLocaleString('fr-FR', {
     dateStyle: 'full',
     timeStyle: 'short',
@@ -69,17 +105,7 @@ function EventDetail({ id }) {
       </div>
       {role === 'PARTICIPANT' && (
         <aside className="border-line bg-surface rounded-2xl border p-6 lg:col-span-4">
-          <p className="text-slate mb-4">
-            Un seul billet par personne et par événement.
-          </p>
-          {/* SCRUM-29 : ce bouton mènera à la page de réservation */}
-          <button
-            type="button"
-            disabled
-            className="bg-mist text-slate min-h-12 w-full rounded-lg font-bold"
-          >
-            Réservation bientôt disponible
-          </button>
+          <BookingPanel event={event} ticket={ticket} />
         </aside>
       )}
     </div>
