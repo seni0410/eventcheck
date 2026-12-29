@@ -63,10 +63,33 @@ Tests : 47 tests automatiques passent en local et en CI.
 
 ## Sonia Khereddine : frontend
 
-*À rédiger par Sonia.*
+### Terminé
 
----
+Travail réalisé sans ticket dédié :
 
-## Ce que l'équipe change pour le Sprint 2
+- Installation des dépendances du frontend, préparation de l'environnement et sitemap UX.
+- Relecture et approbation de Pull Requests de l'équipe, dont #9, #17, #23, #24 et #25.
+
+Aucun ticket frontend n'a été livré avant la fin du sprint 1.
+
+### Organisation
+
+Inès et Sara ont commencé par le backend et la base de données. J'ai assuré des relectures pendant ce temps. J'ai ensuite démarré le frontend, avec les relectures de mes coéquipières.
+
+### Reporté au Sprint 2
+
+- SCRUM-23 : diagramme de cas d'utilisation.
+- SCRUM-28 : liste et fiche des événements.
+- SCRUM-29 : page de réservation.
+
+### Difficultés et enseignements
+
+- SCRUM-12 regroupait le squelette backend et frontend : il a été fermé alors que la partie React restait à faire. Nous créons désormais un ticket par partie.
+- L'installation de l'environnement et la conception UX n'avaient pas de ticket. Ces travaux de préparation doivent être suivis dans Jira.
+
+### Depuis la fin du sprint
+
+- SCRUM-62 : squelette React fusionné (PR #27).
+- SCRUM-63 (connexion et inscription) : en relecture.
 
 *À compléter ensemble.*
