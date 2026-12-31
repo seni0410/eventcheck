@@ -68,7 +68,7 @@ Tests : 47 tests automatiques passent en local et en CI.
 Travail réalisé sans ticket dédié :
 
 - Installation des dépendances du frontend, préparation de l'environnement et sitemap UX.
-- Relecture et approbation de Pull Requests de l'équipe, dont #9, #17, #23, #24 et #25.
+- 14 Pull Requests de l'équipe relues et approuvées pendant le sprint (liste vérifiable sur GitHub).
 
 Aucun ticket frontend n'a été livré avant la fin du sprint 1.
 
@@ -90,6 +90,11 @@ Inès et Sara ont commencé par le backend et la base de données. J'ai assuré 
 ### Depuis la fin du sprint
 
 - SCRUM-62 : squelette React fusionné (PR #27).
-- SCRUM-63 (connexion et inscription) : en relecture.
+- SCRUM-63 : connexion et inscription fusionnées (PR #29).
+
+---
+
+## Ce que l'équipe change pour le Sprint 2
+
 
 *À compléter ensemble.*
