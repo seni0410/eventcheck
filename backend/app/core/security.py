@@ -7,6 +7,7 @@ from app.core.config import settings
 
 ALGORITHM = "HS256"
 TOKEN_MINUTES = 60
+MAX_PASSWORD_BYTES = 72  # limite de bcrypt : 72 octets, pas 72 caractères
 
 
 def hash_password(password: str) -> str:
@@ -14,7 +15,10 @@ def hash_password(password: str) -> str:
 
 
 def verify_password(password: str, password_hash: str) -> bool:
-    return bcrypt.checkpw(password.encode(), password_hash.encode())
+    raw = password.encode()
+    if len(raw) > MAX_PASSWORD_BYTES:
+        return False
+    return bcrypt.checkpw(raw, password_hash.encode())
 
 
 def create_access_token(user_id: int, role: str) -> str:
