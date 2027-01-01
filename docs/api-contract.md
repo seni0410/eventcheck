@@ -47,13 +47,18 @@ Version 1, à modifier uniquement avec l'accord des trois membres.
 | POST | `/scan` | ORGANIZER propriétaire de l'événement | `{event_id, token}` | voir ci-dessous |
 | GET | `/events/{id}/scans` | ORGANIZER propriétaire | query : `limit`, `offset` | 200 `{valid_count, entries: [{ticket_id, result, scanned_at}]}` ; 403 |
 
-Réponses de `POST /scan` :
+Réponse de `POST /scan` : **200** avec `{ "result", "ticket_id", "scanned_at", "used_at" }`. Le champ `result` indique le résultat du contrôle :
 
-- **200** : `{ "result": "VALID", "ticket_id": 12, "scanned_at": "2026-12-30T18:02:11+01:00" }`
-- **409** : `{ "detail": "Déjà scanné", "code": "ALREADY_USED", "used_at": "2026-12-30T18:02:11+01:00" }`
-- **400** : `{ "code": "INVALID_SIGNATURE" }` (QR falsifié ou modifié)
-- **403** : `{ "code": "WRONG_EVENT" }` (billet d'un autre événement) ou organisateur non propriétaire
-- **422** : corps mal formé
+| `result` | Signification | `ticket_id` | `used_at` |
+|---|---|---|---|
+| `VALID` | Billet valide, désormais marqué utilisé | id du billet | heure de ce scan |
+| `ALREADY_USED` | Billet déjà scanné | id du billet | heure du **premier** scan |
+| `WRONG_EVENT` | Billet d'un autre événement | id du billet | `null` |
+| `INVALID` | QR falsifié ou illisible | `null` | `null` |
+
+Exemple (`ALREADY_USED`) : `{ "result": "ALREADY_USED", "ticket_id": 12, "scanned_at": "2026-12-30T18:09:40+01:00", "used_at": "2026-12-30T18:02:11+01:00" }`
+
+Autres réponses : **403** si l'organisateur n'est pas propriétaire de l'événement ou si l'utilisateur est un participant ; **404** si l'événement n'existe pas ; **422** si le corps est mal formé.
 
 Chaque tentative (réussie ou non) est enregistrée dans `scan_logs`.
 
@@ -68,4 +73,4 @@ Chaque tentative (réussie ou non) est enregistrée dans `scan_logs`.
 
 - Un participant ne peut réserver qu'**un** billet par événement.
 - La somme des billets vendus d'une catégorie ne dépasse jamais son quota.
-- Un billet passe de `VALID` à `USED` une seule fois ; le second scan est refusé.
+- Un billet passe de `VALID` à `USED` une seule fois ; le second scan renvoie `ALREADY_USED`.
