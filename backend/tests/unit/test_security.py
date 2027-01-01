@@ -40,3 +40,14 @@ def test_tampered_token_is_rejected():
     token = create_access_token(1, "PARTICIPANT")
     with pytest.raises(jwt.PyJWTError):
         decode_access_token(token[:-2] + "xx")
+
+
+def test_verify_password_rejects_more_than_72_bytes():
+    hashed = hash_password("motdepasse1")
+    assert not verify_password("a" * 73, hashed)
+    assert not verify_password("é" * 40, hashed)
+
+
+def test_password_of_exactly_72_bytes_is_accepted():
+    password = "a" * 72
+    assert verify_password(password, hash_password(password))

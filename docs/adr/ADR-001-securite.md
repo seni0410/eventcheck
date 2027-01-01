@@ -62,4 +62,6 @@ Ces deux requêtes empêchent la survente et le double scan, même avec des requ
 - **Pas de limitation du nombre de tentatives de connexion** : un attaquant pourrait essayer beaucoup de mots de passe. Amélioration possible : limiter les tentatives par IP ou par compte.
 - **Le QR n'a pas de date d'expiration** : sa validité est portée par l'état du billet (`VALID` ou `USED`). Un QR photographié est donc utilisable une fois par celui qui scanne en premier.
 - **Rotation des secrets** : changer `HMAC_SECRET` invalide tous les QR déjà émis, et changer `JWT_SECRET` déconnecte tout le monde.
-- **Stockage du jeton côté navigateur** : le choix (mémoire, `localStorage`) relève du frontend et est à documenter avec l'équipe front.
+- **Stockage du jeton côté navigateur** : le frontend le garde en `sessionStorage`. Il disparaît à la fermeture de l'onglet, mais reste lisible par du JavaScript (risque XSS si une faille de script existait).
+- **Rôle choisi à l'inscription** : n'importe qui peut s'inscrire en `ORGANIZER`. Acceptable pour un projet étudiant ; en production, un administrateur validerait les comptes organisateurs.
+- **Longueur du mot de passe** : 8 à 64 caractères et 72 octets maximum (limite de bcrypt). Au login, un mot de passe de plus de 72 octets est refusé (401 `INVALID_CREDENTIALS`) sans appeler bcrypt.

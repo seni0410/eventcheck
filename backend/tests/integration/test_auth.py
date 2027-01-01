@@ -61,3 +61,21 @@ def test_wrong_password_returns_401(client):
 
 def test_me_without_token_returns_401(client):
     assert client.get("/auth/me").status_code == 401
+
+
+def test_register_rejects_password_over_72_bytes(client):
+    # 40 caractères accentués = 80 octets : passe max_length=64, mais pas bcrypt
+    too_long = {**USER, "password": "é" * 40}
+    assert client.post("/auth/register", json=too_long).status_code == 422
+
+
+def test_register_accepts_password_of_exactly_72_bytes(client):
+    exactly = {**USER, "password": "é" * 36}
+    assert client.post("/auth/register", json=exactly).status_code == 201
+
+
+def test_login_with_password_over_72_bytes_returns_401(client):
+    client.post("/auth/register", json=USER)
+    response = client.post("/auth/login", json={**USER, "password": "a" * 100})
+    assert response.status_code == 401
+    assert response.json()["code"] == "INVALID_CREDENTIALS"
