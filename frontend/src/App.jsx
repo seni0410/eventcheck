@@ -1,4 +1,6 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import Loading from './components/Loading'
 import ProtectedRoute from './components/ProtectedRoute'
 import EventDetailPage from './pages/EventDetailPage'
 import EventsPage from './pages/EventsPage'
@@ -8,8 +10,10 @@ import OrganizerEventsPage from './pages/OrganizerEventsPage'
 import MyTicketsPage from './pages/MyTicketsPage'
 import RegisterPage from './pages/RegisterPage'
 import ReservationPage from './pages/ReservationPage'
-import ScannerPage from './pages/ScannerPage'
 import TicketPage from './pages/TicketPage'
+
+// Chargée à la demande : la bibliothèque caméra est lourde
+const ScannerPage = lazy(() => import('./pages/ScannerPage'))
 
 function App() {
   return (
@@ -33,7 +37,11 @@ function App() {
         <Route element={<ProtectedRoute role="ORGANIZER" />}>
           <Route
             path="/organisateur/evenements/:id/scanner"
-            element={<ScannerPage />}
+            element={
+              <Suspense fallback={<Loading />}>
+                <ScannerPage />
+              </Suspense>
+            }
           />
           <Route
             path="/organisateur/evenements"
