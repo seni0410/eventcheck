@@ -1,4 +1,5 @@
 import threading
+from datetime import datetime
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -128,3 +129,34 @@ def test_concurrent_scans_only_one_wins(api, engine):
 
     assert results.count(True) == 1
     assert results.count(False) == workers - 1
+
+
+def test_already_used_returns_time_of_first_scan(api):
+    org = login(api, "org@estin.dz", "ORGANIZER")
+    part = login(api, "alice@estin.dz", "PARTICIPANT")
+    event_id, category_id = make_event(api, org)
+    _, token = book(api, part, event_id, category_id)
+
+    first = scan(api, org, event_id, token).json()
+    second = scan(api, org, event_id, token).json()
+
+    assert first["result"] == "VALID"
+    assert second["result"] == "ALREADY_USED"
+    assert first["used_at"] is not None
+    assert second["used_at"] == first["used_at"]
+    used_at = datetime.fromisoformat(second["used_at"])
+    assert used_at < datetime.fromisoformat(second["scanned_at"])
+
+
+def test_used_at_is_null_for_invalid_and_wrong_event(api):
+    org = login(api, "org@estin.dz", "ORGANIZER")
+    part = login(api, "alice@estin.dz", "PARTICIPANT")
+    event_a, category_a = make_event(api, org)
+    event_b, _ = make_event(api, org)
+    _, token = book(api, part, event_a, category_a)
+
+    invalid = scan(api, org, event_a, "abc.def").json()
+    wrong_event = scan(api, org, event_b, token).json()
+
+    assert invalid["used_at"] is None
+    assert wrong_event["used_at"] is None

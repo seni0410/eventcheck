@@ -28,6 +28,7 @@ class ScanOut(BaseModel):
     result: str
     ticket_id: int | None = None
     scanned_at: datetime
+    used_at: datetime | None = None
 
 
 class WeatherOut(BaseModel):
